@@ -1,0 +1,83 @@
+# Docker Compose 파일 설명:
+# 이 파일은 로컬 개발 환경에서 Kafka를 KRaft 모드로 실행합니다.
+# KRaft는 Kafka 2.8.0부터 도입된 새로운 합의 프로토콜로,
+# Zookeeper 없이 Kafka 자체적으로 메타데이터를 관리합니다.
+
+services:
+  # Kafka 브로커 (KRaft 모드)
+  # KRaft 모드에서는 Kafka가 자체적으로 컨트롤러 역할을 수행합니다.
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    ports:
+      # Kafka 브로커 포트 (외부 접속용)
+      - "9092:9092"
+      # 컨트롤러 포트 (내부 통신용)
+      - "9093:9093"
+    environment:
+      # KRaft 모드 설정
+      # ==================
+      
+      # 노드 ID (클러스터 내 고유 식별자)
+      KAFKA_NODE_ID: 1
+      
+      # KRaft 모드 활성화
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      
+      # 컨트롤러 쿼럼 설정
+      # 형식: node_id@host:port
+      # 이 노드가 컨트롤러이자 브로커 역할을 동시에 수행
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:9093'
+      
+      # 리스너 설정
+      # ============
+      # PLAINTEXT: 브로커 간 통신 (내부)
+      # PLAINTEXT_HOST: 호스트(로컬 컴퓨터)에서 접속할 때 사용
+      # CONTROLLER: 컨트롤러 통신용
+      KAFKA_LISTENERS: 'PLAINTEXT://kafka:29092,PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://kafka:9093'
+      
+      # 외부에 광고할 리스너 주소
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092'
+      
+      # 리스너 보안 프로토콜 매핑
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      
+      # 컨트롤러 리스너 이름
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      
+      # 브로커 간 통신에 사용할 리스너
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      
+      # 오프셋 관리 설정
+      # ===============
+      # 오프셋: Consumer가 어디까지 메시지를 읽었는지 기록
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      
+      # 트랜잭션 상태 관리
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      
+      # 로그 디렉토리
+      KAFKA_LOG_DIRS: '/tmp/kraft-combined-logs'
+      
+      # 클러스터 ID (KRaft 모드에서 필수)
+      # 실제 운영 환경에서는 kafka-storage.sh로 생성한 UUID 사용
+      # 개발 환경에서는 임의의 UUID 사용
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+    
+    # 볼륨 마운트 (데이터 영속성)
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+    
+    networks:
+      - kafka-network
+
+# 볼륨 정의 (Kafka 데이터 저장)
+volumes:
+  kafka-data:
+    driver: local
+
+# 네트워크 설정
+networks:
+  kafka-network:
+    driver: bridge
