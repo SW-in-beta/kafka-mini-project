@@ -3,7 +3,7 @@ spring:
     name: kafka-mini-project
   kafka:
     # Kafka 브로커 주소 설정
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: localhost:9094
     
     # Producer 설정
     producer:
@@ -21,9 +21,13 @@ spring:
       # Consumer 그룹 ID (같은 그룹의 Consumer들은 메시지를 분산해서 처리)
       group-id: kafka-consumer-group
       # 자동으로 오프셋 커밋 (메시지 처리 완료 후 자동으로 위치 저장)
-      enable-auto-commit: true
-      # 오프셋 커밋 주기
-      auto-commit-interval: 1000
+      # 자동으로 오프셋 커밋 (메시지 처리 완료 후 자동으로 위치 저장)
+      enable-auto-commit: false
+      # 오프셋 커밋 주기 (auto-commit이 false이므로 주석 처리)
+      # auto-commit-interval: 1000
+    listener:
+      # 메시지 처리 후 즉시 커밋 (At-least-once 보장)
+      ack-mode: RECORD
       # Consumer 그룹이 처음 시작할 때 어디서부터 읽을지 설정 (earliest = 처음부터)
       auto-offset-reset: earliest
       # Key를 문자열로 역직렬화
