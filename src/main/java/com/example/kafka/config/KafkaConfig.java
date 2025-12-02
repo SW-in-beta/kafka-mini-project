@@ -24,7 +24,6 @@ public class KafkaConfig {
      * - Producer는 특정 Topic으로 메시지를 전송하고,
      * - Consumer는 특정 Topic을 구독하여 메시지를 수신합니다.
      */
-    public static final String TOPIC_NAME = "demo-topic";
 
     /**
      * Kafka Topic을 생성하는 Bean
@@ -42,9 +41,14 @@ public class KafkaConfig {
      */
     @Bean
     public NewTopic demoTopic() {
-        return TopicBuilder.name(TOPIC_NAME)
-                .partitions(1)
-                .replicas(1)
+        return createTopic("demo-topic", 1, 1);
+    }
+
+    @Bean
+    private NewTopic createTopic(String name, int partitions, int replicas) {
+        return TopicBuilder.name(name)
+                .partitions(partitions)
+                .replicas(replicas)
                 .build();
     }
 }

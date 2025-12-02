@@ -1,6 +1,9 @@
 package com.example.kafka.producer;
 
 import com.example.kafka.model.Message;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -68,18 +71,11 @@ public class ProducerController {
      * 클라이언트가 보내는 요청의 구조를 정의합니다.
      * 내부 클래스로 정의하여 이 컨트롤러에서만 사용됨을 명시합니다.
      */
+    // Lombok 사용 (권장)
+    @Data // getter, setter, toString, equals, hashCode 자동 생성
+    @NoArgsConstructor // 기본 생성자 자동 생성
     public static class MessageRequest {
         private String content;
-
-        public MessageRequest() {
-        }
-
-        public String getContent() {
-            return content;
-        }
-
-        public void setContent(String content) {
-            this.content = content;
-        }
+        // 끝! 나머지는 Lombok이 자동 생성
     }
 }
